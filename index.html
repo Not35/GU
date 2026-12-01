@@ -1,1 +1,856 @@
+<!DOCTYPE html>
+<html lang="th" translate="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google" content="notranslate" />
+  <title>ชื่อไรไม่รู้</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-cream: #fcf5ee;
+      --pink-border: #c96b7b;
+      --pink-title: #f9d5dc;
+      --pink-subbar: #fce6ea;
+      --gingham-1: #f7cad3;
+      --gingham-2: #fce4e9;
+      --text-dark: #5c242e;
+      --heart-red: #e63946;
+    }
 
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Pixelify Sans', 'Chakra Petch', sans-serif;
+      background-color: #18181b;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    /* กรอบหน้าจอหลัก */
+    .stage {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      height: 100vh;
+      max-height: 780px;
+      background: radial-gradient(circle at center, #fffaf5 45%, #f5e6dc 100%);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    /* หัวใจเล็กๆ ลอยในพื้นหลัง */
+    .bg-hearts {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .bg-heart {
+      position: absolute;
+      color: #e06d7d;
+      opacity: 0.45;
+      animation: floatUp linear infinite;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(105vh) scale(0.8);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.55;
+      }
+      85% {
+        opacity: 0.55;
+      }
+      100% {
+        transform: translateY(-10vh) scale(1.1);
+        opacity: 0;
+      }
+    }
+
+    /* ================= ฉากที่ 1: ซองจดหมาย & ธนูกามเทพ ================= */
+    .bow-screen {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: clamp(56px, 11vh, 100px) 24px clamp(44px, 8vh, 80px);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .bow-screen.hidden {
+      opacity: 0;
+      transform: scale(0.95);
+      pointer-events: none;
+    }
+
+    .envelope-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .envelope-box {
+      position: relative;
+      width: 190px;
+      height: 126px;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .envelope-box.hit {
+      transform: scale(1.12);
+    }
+
+    .subtitle-text {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      letter-spacing: 0.5px;
+      text-align: center;
+    }
+
+    /* คันธนู */
+    .bow-area {
+      position: relative;
+      width: 260px;
+      height: 185px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .bow-area:active {
+      cursor: grabbing;
+    }
+
+    .bow-svg {
+      width: 240px;
+      height: 145px;
+      overflow: visible;
+      filter: drop-shadow(0 4px 6px rgba(92, 36, 46, 0.14));
+    }
+
+    .flying-arrow {
+      position: fixed;
+      width: 34px;
+      height: 105px;
+      pointer-events: none;
+      z-index: 30;
+      display: none;
+    }
+
+    .hint-text {
+      margin-top: 10px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: #8c4a56;
+      text-align: center;
+    }
+
+    /* ================= ฉากที่ 2 & 3: หน้าต่าง LOVE ================= */
+    .love-window {
+      position: absolute;
+      z-index: 10;
+      width: 86%;
+      max-width: 350px;
+      background: #fff;
+      border: 3px solid var(--pink-border);
+      border-radius: 12px;
+      box-shadow: 0 12px 30px rgba(166, 75, 92, 0.22);
+      overflow: hidden;
+      opacity: 0;
+      transform: scale(0.82);
+      pointer-events: none;
+      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .love-window.active {
+      opacity: 1;
+      transform: scale(1);
+      pointer-events: auto;
+    }
+
+    .window-titlebar {
+      background: var(--pink-title);
+      border-bottom: 2px solid var(--pink-border);
+      padding: 7px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .window-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 1.5px;
+      color: var(--text-dark);
+    }
+
+    .window-controls {
+      display: flex;
+      gap: 5px;
+    }
+
+    .win-btn {
+      width: 18px;
+      height: 18px;
+      background: #fff5f7;
+      border: 1.8px solid var(--pink-border);
+      border-radius: 3px;
+      font-size: 11px;
+      line-height: 1;
+      color: var(--text-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .win-btn:hover {
+      background: #ffd9e0;
+    }
+
+    .window-subbar {
+      height: 12px;
+      background: var(--pink-subbar);
+      border-bottom: 2px solid var(--pink-border);
+    }
+
+    /* พื้นหลังลายตารางหมากรุกชมพู */
+    .window-body {
+      position: relative;
+      min-height: 365px;
+      padding: 18px 20px 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      background-color: var(--gingham-2);
+      background-image:
+        linear-gradient(45deg, var(--gingham-1) 25%, transparent 25%),
+        linear-gradient(-45deg, var(--gingham-1) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, var(--gingham-1) 75%),
+        linear-gradient(-45deg, transparent 75%, var(--gingham-1) 75%);
+      background-size: 36px 36px;
+      background-position: 0 0, 0 18px, 18px -18px, -18px 0;
+    }
+
+    .top-hearts {
+      font-size: 0.95rem;
+      color: #c84b61;
+      letter-spacing: 3px;
+      font-weight: 700;
+    }
+
+    .message-text {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      text-align: center;
+      line-height: 1.4;
+      margin: 8px 0 4px;
+    }
+
+    .final-subtext {
+      font-size: 1.08rem;
+      line-height: 1.45;
+      color: var(--text-dark);
+      text-align: center;
+      margin-top: 8px;
+      user-select: text;
+      cursor: text;
+    }
+
+    .final-subtext::selection {
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    /* น้องแมว Pixel Art แบบมีมิติ */
+    .cat-wrapper {
+      width: 144px;
+      height: 138px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 4px 0;
+      filter: drop-shadow(0 5px 6px rgba(92, 36, 46, 0.22));
+      animation: catFloat 1.8s ease-in-out infinite alternate;
+    }
+
+    @keyframes catFloat {
+      0% {
+        transform: translateY(0px);
+      }
+      100% {
+        transform: translateY(-4px);
+      }
+    }
+
+    .cat-wrapper.happy {
+      animation: happyDance 0.55s ease-in-out infinite alternate;
+    }
+
+    @keyframes happyDance {
+      0% {
+        transform: rotate(-7deg) translateY(0px) scale(1.03);
+      }
+      100% {
+        transform: rotate(7deg) translateY(-6px) scale(1.06);
+      }
+    }
+
+    /* ปุ่ม YES / NO */
+    .btn-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 18px;
+      width: 100%;
+      min-height: 48px;
+      margin-top: 6px;
+    }
+
+    .retro-btn {
+      font-family: 'Pixelify Sans', 'Chakra Petch', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      background: #fff8f9;
+      border: 2.5px solid var(--pink-border);
+      border-radius: 8px;
+      padding: 8px 22px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--pink-border);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .retro-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--pink-border);
+    }
+
+    .btn-yes {
+      position: relative;
+      outline: 2px dashed var(--pink-border);
+      outline-offset: -5px;
+      padding: 9px 24px;
+    }
+
+    .btn-yes:hover {
+      background: #ffe6ec;
+      transform: scale(1.05);
+    }
+
+    .btn-no {
+      z-index: 20;
+      transition: left 0.18s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  top 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Canvas หัวใจโปรย */
+    #confettiCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 25;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <!-- หัวใจพื้นหลัง -->
+    <div class="bg-hearts" id="bgHearts"></div>
+
+    <!-- เอฟเฟกต์หัวใจโปรยตอนจบ -->
+    <canvas id="confettiCanvas"></canvas>
+
+    <!-- ฉากที่ 1: ซองจดหมาย & ธนู -->
+    <div class="bow-screen" id="bowScreen">
+      <div class="envelope-area">
+        <div class="envelope-box" id="envelopeBox">
+          <svg viewBox="0 0 200 132" width="100%" height="100%">
+            <rect x="4" y="4" width="192" height="124" rx="14" fill="#ffffff" stroke="#d47a8a" stroke-width="5" />
+            <path d="M8 122 L76 68 M192 122 L124 68" stroke="#f0b6c1" stroke-width="3.5" stroke-linecap="round" />
+            <path d="M7 10 Q100 84 193 10 L193 8 Q193 4 186 4 L14 4 Q7 4 7 10 Z" fill="#f9ccd5" stroke="#d47a8a" stroke-width="4" stroke-linejoin="round" />
+            <g id="envelopeSeal" transform="translate(100, 62)">
+              <path d="M0 14 C-2 12 -18 1 -18 -9 C-18 -16 -12 -21 -6 -21 C-2 -21 0 -18 0 -16 C0 -18 2 -21 6 -21 C12 -21 18 -16 18 -9 C18 1 2 12 0 14 Z"
+                    fill="#e63946" stroke="#b82532" stroke-width="2" />
+            </g>
+          </svg>
+        </div>
+        <div class="subtitle-text">♥ เพื่อนกุมีอะไรจะถาม ♥</div>
+      </div>
+
+      <!-- คันธนูกามเทพ (ทรงโค้งหงายขึ้นด้านบน) -->
+      <div class="bow-area" id="bowArea">
+        <svg class="bow-svg" id="bowSvg" viewBox="0 0 240 145">
+          <!-- 1. คันธนูไม้ทรงโค้งกามเทพ -->
+          <path d="M 22 96 C 36 56, 86 38, 120 52 C 154 38, 204 56, 218 96"
+                fill="none" stroke="#7f4f24" stroke-width="10" stroke-linecap="round" />
+          <path d="M 22 96 C 36 56, 86 38, 120 52 C 154 38, 204 56, 218 96"
+                fill="none" stroke="#b57648" stroke-width="6" stroke-linecap="round" />
+          <path d="M 26 92 C 40 56, 87 39, 120 52 C 153 39, 200 56, 214 92"
+                fill="none" stroke="#dfa375" stroke-width="2" stroke-linecap="round" />
+
+          <!-- หัวหมุดยึดสายธนูซ้าย-ขวา -->
+          <circle cx="22" cy="96" r="4.5" fill="#f4a261" stroke="#7f4f24" stroke-width="1.8" />
+          <circle cx="218" cy="96" r="4.5" fill="#f4a261" stroke="#7f4f24" stroke-width="1.8" />
+
+          <!-- 2. สายธนู (ขยับตามการง้าง) -->
+          <path id="bowString" d="M 22 96 Q 120 96 218 96"
+                fill="none" stroke="#8c5a3c" stroke-width="2.5" stroke-linecap="round" />
+
+          <!-- 3. ลูกธนูกามเทพ (วางพาดบนสายธนู) -->
+          <g id="nockedArrow" transform="translate(120, 96)">
+            <!-- ก้านลูกธนูไม้ -->
+            <line x1="0" y1="6" x2="0" y2="-66" stroke="#7f4f24" stroke-width="5.5" stroke-linecap="round" />
+            <line x1="0" y1="6" x2="0" y2="-66" stroke="#c88a55" stroke-width="2.8" stroke-linecap="round" />
+
+            <!-- ปีกขนนกท้ายลูกธนู -->
+            <path d="M -1 4 L -11 13 L -11 1 L -1 -7 Z" fill="#ff8fa3" stroke="#b83b52" stroke-width="1.4" stroke-linejoin="round" />
+            <path d="M 1 4 L 11 13 L 11 1 L 1 -7 Z" fill="#ffb3c1" stroke="#b83b52" stroke-width="1.4" stroke-linejoin="round" />
+            <!-- ร่องบากท้ายลูกศร (Nock) -->
+            <rect x="-2.5" y="3" width="5" height="5" rx="1.5" fill="#5c242e" />
+
+            <!-- หัวลูกศรรูปหัวใจ -->
+            <path d="M 0 -88 L -13 -72 C -16 -66, -9 -60, -4 -64 L 0 -68 L 4 -64 C 9 -60, 16 -66, 13 -72 Z"
+                  fill="#e63946" stroke="#9e1b26" stroke-width="1.8" stroke-linejoin="round" />
+            <!-- ไฮไลต์เงาบนหัวใจ -->
+            <circle cx="-5" cy="-71" r="1.8" fill="#ffd6da" />
+          </g>
+
+          <!-- 4. ด้ามจับคันธนู (อยู่ด้านหน้าก้านธนูให้ดูเหมือนสอดผ่านจริง) -->
+          <rect x="106" y="45" width="28" height="14" rx="6" fill="#d46a7e" stroke="#7a2e3d" stroke-width="2" />
+          <line x1="111" y1="46" x2="111" y2="58" stroke="#fce4e9" stroke-width="2" />
+          <line x1="129" y1="46" x2="129" y2="58" stroke="#fce4e9" stroke-width="2" />
+        </svg>
+        <div class="hint-text">♥ ลองยิงลูกศรหัวใจกุสิ ♥</div>
+      </div>
+    </div>
+
+    <!-- ลูกธนูตอนพุ่งขึ้น -->
+    <svg class="flying-arrow" id="flyingArrow" viewBox="0 0 36 105">
+      <line x1="18" y1="98" x2="18" y2="26" stroke="#7f4f24" stroke-width="5.5" stroke-linecap="round" />
+      <line x1="18" y1="98" x2="18" y2="26" stroke="#c88a55" stroke-width="2.8" stroke-linecap="round" />
+      <path d="M 17 95 L 7 104 L 7 92 L 17 84 Z" fill="#ff8fa3" stroke="#b83b52" stroke-width="1.4" stroke-linejoin="round" />
+      <path d="M 19 95 L 29 104 L 29 92 L 19 84 Z" fill="#ffb3c1" stroke="#b83b52" stroke-width="1.4" stroke-linejoin="round" />
+      <path d="M 18 4 L 5 20 C 2 26, 9 32, 14 28 L 18 24 L 22 28 C 27 32, 34 26, 31 20 Z"
+            fill="#e63946" stroke="#9e1b26" stroke-width="1.8" stroke-linejoin="round" />
+      <circle cx="13" cy="21" r="1.8" fill="#ffd6da" />
+    </svg>
+
+    <!-- ฉากที่ 2 & 3: หน้าต่าง LOVE -->
+    <div class="love-window" id="loveWindow">
+      <div class="window-titlebar">
+        <span class="window-title">ตอบคำถามกุสิ</span>
+        <div class="window-controls">
+          <button class="win-btn" title="Minimize">−</button>
+          <button class="win-btn" title="Maximize">□</button>
+          <button class="win-btn" id="resetBtn" title="Replay">×</button>
+        </div>
+      </div>
+      <div class="window-subbar"></div>
+
+      <div class="window-body" id="windowBody">
+        <div class="top-hearts">♥ = ♥ = ♥</div>
+
+        <div class="message-text" id="mainQuestion">
+          มึงเป็นเกย์ใช่มั้ยกุรู้
+        </div>
+
+        <div class="cat-wrapper" id="catWrapper"></div>
+
+        <div class="btn-row" id="btnRow">
+          <button class="retro-btn btn-yes" id="yesBtn">เป็น</button>
+          <button class="retro-btn btn-no" id="noBtn">ไม่เป็น</button>
+        </div>
+
+        <div class="final-subtext" id="finalSubtext" style="display: none;">
+          กุว่าแล้ววว ♥
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* 1. สร้างหัวใจลอยพื้นหลัง */
+    const bgHearts = document.getElementById('bgHearts');
+    for (let i = 0; i < 24; i++) {
+      const span = document.createElement('span');
+      span.className = 'bg-heart';
+      span.textContent = '♥';
+      span.style.left = Math.random() * 100 + '%';
+      span.style.fontSize = (10 + Math.random() * 12) + 'px';
+      span.style.animationDuration = (6 + Math.random() * 7) + 's';
+      span.style.animationDelay = (-Math.random() * 10) + 's';
+      bgHearts.appendChild(span);
+    }
+
+    /* 2. วาดน้องแมว Pixel Art แบบไล่แสงเงาและมีมิติ */
+    const catNormalGrid = [
+      "...OO..............OO...",
+      "..OLLO............OLLO..",
+      "..OELMO..........OMLEO..",
+      ".OEELLMO..OOOO..OMLLEEO.",
+      ".OEeLMMOOOOOOOOOOMMLeEO.",
+      ".OELMMMMMMMMMMMMMMMMLOO.",
+      "OODMMMMMMMMMMMMMMMMMMDOO",
+      "ODDDDDDDDDDDDDDDDDDDDDDO",
+      "ODDWWODDDDDDDDDDDDWWODDO",
+      "ODDWOODDDDDDDDDDDDWOODDO",
+      "ODDGOODDDDDNNDDDDDGOODDO",
+      "OCCDDDDDDDDMMDDDDDDDDCCO",
+      ".ODDDOOOODDDDDDOOOODDDO.",
+      ".ODDOBBBBOODDOORRRRODDO.",
+      ".OOOBSSBBBBOORRRRRRHOOO.",
+      "OMMOBSBBBRRRRRRRRRRHHOMMO",
+      "ODMOBBRRRRRRRRRRRRRHHOMDO",
+      ".OOOORRRRRRRRRRRRHHHOOOO.",
+      ".....ORRRRRRRRRRHHHO.....",
+      ".......ORRRRRRHHHO.......",
+      ".........ORRHHHO.........",
+      "..........OOOO...........",
+      "......UUUUUUUUUUUU......."
+    ];
+
+    const catHappyGrid = [
+      "...OO..............OO...",
+      "..OLLO............OLLO..",
+      "..OELMO..........OMLEO..",
+      ".OEELLMO..OOOO..OMLLEEO.",
+      ".OEeLMMOOOOOOOOOOMMLeEO.",
+      ".OELMMMMMMMMMMMMMMMMLOO.",
+      "OODMMMMMMMMMMMMMMMMMMDOO",
+      "ODDDDDDDDDDDDDDDDDDDDDDO",
+      "ODDDWDDDDDDDDDDDDDDWDDDO",
+      "ODDWDWDDDDDDDDDDDDWDWDDO",
+      "ODDDDDDDDDDNNDDDDDDDDDDO",
+      "OCCDDDDDDDNPPNDDDDDDDCCO",
+      ".ODDDOOOODDDDDDOOOODDDO.",
+      ".ODDOBBBBOODDOORRRRODDO.",
+      ".OOOBSSBBBBOORRRRRRHOOO.",
+      "OMMOBSBBBRRRRRRRRRRHHOMMO",
+      "ODMOBBRRRRRRRRRRRRRHHOMDO",
+      ".OOOORRRRRRRRRRRRHHHOOOO.",
+      ".....ORRRRRRRRRRHHHO.....",
+      ".......ORRRRRRHHHO.......",
+      ".........ORRHHHO.........",
+      "..........OOOO...........",
+      "......UUUUUUUUUUUU......."
+    ];
+
+    const colorMap = {
+      O: '#181115',
+      D: '#271e23',
+      M: '#3e3138',
+      L: '#5c4b54',
+      E: '#f9b4c4',
+      e: '#d97a92',
+      W: '#ffffff',
+      G: '#b8c7d9',
+      C: '#ff8da1',
+      N: '#ff9ebb',
+      P: '#ffd1dc',
+      B: '#ff6b7a',
+      R: '#e63946',
+      H: '#b51d29',
+      S: '#ffe6ea',
+      U: 'rgba(92, 36, 46, 0.16)'
+    };
+
+    function renderPixelCat(grid) {
+      const size = 6;
+      const cols = 25;
+      const rows = grid.length;
+      let rects = '';
+      grid.forEach((row, y) => {
+        [...row].forEach((cell, x) => {
+          if (colorMap[cell]) {
+            rects += `<rect x="${x * size}" y="${y * size}" width="${size}" height="${size}" fill="${colorMap[cell]}" />`;
+          }
+        });
+      });
+      return `<svg viewBox="0 0 ${cols * size} ${rows * size}" width="144" height="134" shape-rendering="crispEdges">${rects}</svg>`;
+    }
+
+    const catWrapper = document.getElementById('catWrapper');
+    catWrapper.innerHTML = renderPixelCat(catNormalGrid);
+
+    /* 3. ระบบเล็งและยิงธนูกามเทพ */
+    const bowArea = document.getElementById('bowArea');
+    const bowString = document.getElementById('bowString');
+    const nockedArrow = document.getElementById('nockedArrow');
+    const flyingArrow = document.getElementById('flyingArrow');
+    const envelopeBox = document.getElementById('envelopeBox');
+    const bowScreen = document.getElementById('bowScreen');
+    const loveWindow = document.getElementById('loveWindow');
+
+    let isDragging = false;
+    let startY = 0;
+    let shotFired = false;
+
+    function updateBowPull(dy) {
+      const pull = Math.max(0, Math.min(34, dy));
+      const baseY = 96;
+      const arrowY = baseY + pull;
+      bowString.setAttribute('d', `M 22 ${baseY} Q 120 ${baseY + pull * 1.85} 218 ${baseY}`);
+      nockedArrow.setAttribute('transform', `translate(120, ${arrowY})`);
+    }
+
+    function shootArrow() {
+      if (shotFired) return;
+      shotFired = true;
+
+      // คืนสายธนูกลับตำแหน่งเดิมและซ่อนลูกศรบนคันธนู
+      updateBowPull(0);
+      nockedArrow.style.opacity = '0';
+
+      const bowRect = bowArea.getBoundingClientRect();
+      const envRect = envelopeBox.getBoundingClientRect();
+
+      const startX = bowRect.left + bowRect.width / 2 - 17;
+      const startTop = bowRect.top + 8;
+      const targetTop = envRect.top + envRect.height * 0.42;
+
+      flyingArrow.style.display = 'block';
+      flyingArrow.style.left = `${startX}px`;
+      flyingArrow.style.top = `${startTop}px`;
+      flyingArrow.style.transition = 'none';
+
+      requestAnimationFrame(() => {
+        flyingArrow.style.transition = 'top 0.38s cubic-bezier(0.22, 1, 0.36, 1)';
+        flyingArrow.style.top = `${targetTop}px`;
+      });
+
+      setTimeout(() => {
+        envelopeBox.classList.add('hit');
+        setTimeout(() => {
+          flyingArrow.style.display = 'none';
+          bowScreen.classList.add('hidden');
+          loveWindow.classList.add('active');
+        }, 420);
+      }, 370);
+    }
+
+    bowArea.addEventListener('pointerdown', (e) => {
+      if (shotFired) return;
+      isDragging = true;
+      startY = e.clientY;
+      updateBowPull(16);
+      bowArea.setPointerCapture(e.pointerId);
+    });
+
+    bowArea.addEventListener('pointermove', (e) => {
+      if (!isDragging || shotFired) return;
+      const dy = Math.max(16, e.clientY - startY + 16);
+      updateBowPull(dy);
+    });
+
+    bowArea.addEventListener('pointerup', () => {
+      if (!isDragging || shotFired) return;
+      isDragging = false;
+      shootArrow();
+    });
+
+    /* 4. ปุ่ม NO วิ่งหนี & ปุ่ม YES */
+    const windowBody = document.getElementById('windowBody');
+    const noBtn = document.getElementById('noBtn');
+    const yesBtn = document.getElementById('yesBtn');
+    const mainQuestion = document.getElementById('mainQuestion');
+    const finalSubtext = document.getElementById('finalSubtext');
+    const btnRow = document.getElementById('btnRow');
+    const resetBtn = document.getElementById('resetBtn');
+
+    function moveNoButton() {
+      const bodyRect = windowBody.getBoundingClientRect();
+      const btnRect = noBtn.getBoundingClientRect();
+
+      if (noBtn.style.position !== 'absolute') {
+        noBtn.style.position = 'absolute';
+      }
+
+      const padding = 14;
+      const maxX = bodyRect.width - btnRect.width - padding;
+      const maxY = bodyRect.height - btnRect.height - padding;
+
+      const catZone = {
+        left: bodyRect.width * 0.24,
+        right: bodyRect.width * 0.76,
+        top: bodyRect.height * 0.34,
+        bottom: bodyRect.height * 0.76
+      };
+
+      let randX, randY, overlapsCat;
+      let attempts = 0;
+
+      do {
+        randX = padding + Math.random() * Math.max(10, maxX - padding);
+        randY = 38 + Math.random() * Math.max(10, maxY - 38);
+
+        const btnRight = randX + btnRect.width;
+        const btnBottom = randY + btnRect.height;
+
+        overlapsCat = !(
+          btnRight < catZone.left ||
+          randX > catZone.right ||
+          btnBottom < catZone.top ||
+          randY > catZone.bottom
+        );
+        attempts++;
+      } while (
+        attempts < 25 &&
+        (overlapsCat ||
+          (Math.abs(randX - parseFloat(noBtn.style.left || 0)) < 55 &&
+            Math.abs(randY - parseFloat(noBtn.style.top || 0)) < 45))
+      );
+
+      noBtn.style.left = `${randX}px`;
+      noBtn.style.top = `${randY}px`;
+    }
+
+    noBtn.addEventListener('mouseenter', moveNoButton);
+    noBtn.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      moveNoButton();
+    });
+    noBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      moveNoButton();
+    });
+
+    /* 5. ฉากฉลอง & หัวใจโปรยปราย */
+    const canvas = document.getElementById('confettiCanvas');
+    const ctx = canvas.getContext('2d');
+    let hearts = [];
+    let confettiActive = false;
+    let animFrameId = null;
+
+    function resizeCanvas() {
+      const stageRect = document.getElementById('stage').getBoundingClientRect();
+      canvas.width = stageRect.width;
+      canvas.height = stageRect.height;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    const heartColors = [
+      '#e63946', '#ff4d6d', '#ff758f', '#ff8fa3',
+      '#ffb3c1', '#c77dff', '#ff9e00', '#f72585'
+    ];
+
+    function createHeartParticle(initial = false) {
+      return {
+        x: Math.random() * canvas.width,
+        y: initial ? Math.random() * canvas.height - canvas.height : -20,
+        size: 10 + Math.random() * 14,
+        speedY: 1.8 + Math.random() * 2.8,
+        speedX: (Math.random() - 0.5) * 1.6,
+        angle: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 0.08,
+        color: heartColors[Math.floor(Math.random() * heartColors.length)],
+        opacity: 0.75 + Math.random() * 0.25
+      };
+    }
+
+    function drawHeart(x, y, size, angle, color, opacity) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.globalAlpha = opacity;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      const topCurveHeight = size * 0.3;
+      ctx.moveTo(0, topCurveHeight);
+      ctx.bezierCurveTo(0, 0, -size / 2, 0, -size / 2, topCurveHeight);
+      ctx.bezierCurveTo(-size / 2, (size + topCurveHeight) / 2, 0, (size + topCurveHeight) / 1.4, 0, size);
+      ctx.bezierCurveTo(0, (size + topCurveHeight) / 1.4, size / 2, (size + topCurveHeight) / 2, size / 2, topCurveHeight);
+      ctx.bezierCurveTo(size / 2, 0, 0, 0, 0, topCurveHeight);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function animateConfetti() {
+      if (!confettiActive) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      hearts.forEach((h) => {
+        h.y += h.speedY;
+        h.x += h.speedX + Math.sin(h.y * 0.03) * 0.6;
+        h.angle += h.spin;
+
+        if (h.y > canvas.height + 25) {
+          Object.assign(h, createHeartParticle(false));
+        }
+        drawHeart(h.x, h.y, h.size, h.angle, h.color, h.opacity);
+      });
+
+      animFrameId = requestAnimationFrame(animateConfetti);
+    }
+
+    function startConfetti() {
+      resizeCanvas();
+      hearts = Array.from({ length: 65 }, () => createHeartParticle(true));
+      confettiActive = true;
+      animateConfetti();
+    }
+
+    yesBtn.addEventListener('click', () => {
+      mainQuestion.textContent = 'อ๋าาาา เรียบร้อยย♡';
+      catWrapper.innerHTML = renderPixelCat(catHappyGrid);
+      catWrapper.classList.add('happy');
+      btnRow.style.display = 'none';
+      finalSubtext.style.display = 'block';
+      startConfetti();
+    });
+
+    resetBtn.addEventListener('click', () => {
+      confettiActive = false;
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      loveWindow.classList.remove('active');
+      bowScreen.classList.remove('hidden');
+      envelopeBox.classList.remove('hit');
+      nockedArrow.style.opacity = '1';
+      shotFired = false;
+
+      mainQuestion.textContent = 'มึงเป็นเกย์ใช่มั้ย';
+      catWrapper.innerHTML = renderPixelCat(catNormalGrid);
+      catWrapper.classList.remove('happy');
+      btnRow.style.display = 'flex';
+      finalSubtext.style.display = 'none';
+      noBtn.style.position = 'static';
+    });
+  </script>
+</body>
+</html>
